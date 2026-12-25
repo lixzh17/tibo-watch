@@ -28,9 +28,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 FEED_URLS = [
     u.strip()
-    for u in os.environ.get(
-        "FEED_URLS",
-        "https://rsshub.ktachibana.party/twitter/user/thsottiaux",
+    for u in (
+        os.environ.get("FEED_URLS")
+        or "https://rsshub.ktachibana.party/twitter/user/thsottiaux"
     ).split(",")
     if u.strip()
 ]
@@ -38,7 +38,7 @@ KEYWORD_RE = re.compile(
     os.environ.get("KEYWORD_RE", r"reset|resetting|quota|rate.?limit|limit|usage"),
     re.IGNORECASE,
 )
-STATE_FILE = os.environ.get("STATE_FILE", os.path.join(HERE, "state.json"))
+STATE_FILE = os.environ.get("STATE_FILE") or os.path.join(HERE, "state.json")
 NOTIFY_ON_FIRST_RUN = os.environ.get("NOTIFY_ON_FIRST_RUN", "0") == "1"
 UA = "Mozilla/5.0 (tibo-watch/1.0)"
 MAX_SEEN = 300
