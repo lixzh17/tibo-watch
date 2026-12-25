@@ -1,0 +1,32 @@
+name: tibo-watch
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run watcher
+        env:
+          NTFY_URL: ${{ vars.NTFY_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          FEED_URLS: ${{ vars.FEED_URLS }}
+        run: python tibo_watch.py
+      - name: Persist state
+        run: |
+          git config user.name "tibo-watch"
+          git config user.email "tibo-watch@users.noreply.github.com"
+          git add state.json
+          git diff --cached --quiet || (git commit -m "state: $(date -u +%FT%TZ)" && git push)
